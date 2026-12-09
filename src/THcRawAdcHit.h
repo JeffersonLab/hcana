@@ -27,8 +27,12 @@ public:
   // Firmware pulse window (opt-in via THcHitList "fadc_fw_window_mode"):
   // per-pulse Nsub/NPED, truncation flag (0 full, 1 clipped at the readout edge, -1 unknown) and
   // source (-1 legacy: GetPulseInt uses fPeakPedestalRatio; 0 nominal (NSA+NSB)/NPED; 1 exact window
-  // match to the raw samples; 2 estimate from the pulse time and the readout length)
-  Double_t GetPulsePeakPedestalRatio( UInt_t iPulse = 0 ) const { return fPulsePeakPedRatio[iPulse]; }
+  // match to the raw samples; 2 estimate from the pulse time and the readout length).
+  // GetPulsePeakPedestalRatio(i) is the ratio GetPulseInt(i) subtracts with: use it instead of
+  // GetF250_PeakPedestalRatio() wherever a firmware pulse integral is pedestal-subtracted by hand.
+  Double_t GetPulsePeakPedestalRatio( UInt_t iPulse = 0 ) const {
+    return (fPulseWinSource[iPulse] >= 0) ? fPulsePeakPedRatio[iPulse] : fPeakPedestalRatio;
+  }
   Int_t GetPulseWinTrunc( UInt_t iPulse = 0 ) const { return fPulseWinTrunc[iPulse]; }
   Int_t GetPulseWinSource( UInt_t iPulse = 0 ) const { return fPulseWinSource[iPulse]; }
   void SetFwPulseWindow( Int_t timeRaw, Int_t tcOffset );  // applies to the last pulse added
@@ -186,8 +190,8 @@ Double_t THcRawAdcHit::GetSampPed() const {
 
 inline
 Double_t THcRawAdcHit::GetPulseInt( UInt_t iPulse ) const {
-  const Double_t ratio = (fPulseWinSource[iPulse] >= 0) ? fPulsePeakPedRatio[iPulse] : fPeakPedestalRatio;
-  return (static_cast<Double_t>(fPulseInt[iPulse]) - static_cast<Double_t>(fPed) * ratio) * GetAdcTopC();
+  return (static_cast<Double_t>(fPulseInt[iPulse]) - static_cast<Double_t>(fPed) * GetPulsePeakPedestalRatio(iPulse)) *
+         GetAdcTopC();
 }
 
 inline
