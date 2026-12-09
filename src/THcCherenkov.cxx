@@ -502,7 +502,7 @@ Int_t THcCherenkov::Decode( const THaEvData& evdata )
      if (rawAdcHit.GetPulseAmpRaw(thit) <= 0 && rawAdcHit.GetNSamples() >0) ((THcSignalHit*) fAdcErrorFlag->ConstructedAt(nrAdcHits))->Set(npmt, 2);
 
       if (rawAdcHit.GetPulseAmpRaw(thit) <= 0) {
-	Double_t PeakPedRatio= rawAdcHit.GetF250_PeakPedestalRatio();
+	Double_t PeakPedRatio= rawAdcHit.GetPulsePeakPedestalRatio(thit);
 	Int_t NPedSamples= rawAdcHit.GetF250_NPedestalSamples();
 	Double_t AdcToC =  rawAdcHit.GetAdcTopC();
 	Double_t AdcToV =  rawAdcHit.GetAdcTomV();

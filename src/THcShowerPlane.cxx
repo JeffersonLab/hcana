@@ -716,7 +716,7 @@ Int_t THcShowerPlane::ProcessHits(TClonesArray* rawhits, Int_t nexthit)
     if ( fUseSampWaveform == 0 ) {
       for (UInt_t thit=0; thit<rawPosAdcHit.GetNPulses(); ++thit) {
 	((THcSignalHit*) frPosAdcPedRaw->ConstructedAt(nrPosAdcHits))->Set(padnum, rawPosAdcHit.GetPedRaw());
-	((THcSignalHit*) frPosAdcThreshold->ConstructedAt(nrPosAdcHits))->Set(padnum,rawPosAdcHit.GetPedRaw()*rawPosAdcHit.GetF250_PeakPedestalRatio()+fAdcPosThreshold);
+	((THcSignalHit*) frPosAdcThreshold->ConstructedAt(nrPosAdcHits))->Set(padnum,rawPosAdcHit.GetPedRaw()*rawPosAdcHit.GetPulsePeakPedestalRatio(thit)+fAdcPosThreshold);
 	((THcSignalHit*) frPosAdcPed->ConstructedAt(nrPosAdcHits))->Set(padnum, rawPosAdcHit.GetPed());
 	
 	((THcSignalHit*) frPosAdcPulseIntRaw->ConstructedAt(nrPosAdcHits))->Set(padnum, rawPosAdcHit.GetPulseIntRaw(thit));
@@ -733,7 +733,7 @@ Int_t THcShowerPlane::ProcessHits(TClonesArray* rawhits, Int_t nexthit)
 	if (rawPosAdcHit.GetPulseAmpRaw(thit) <= 0 && rawPosAdcHit.GetNSamples() >0) ((THcSignalHit*) frPosAdcErrorFlag->ConstructedAt(nrPosAdcHits))->Set(padnum, 2);
 
 	if (rawPosAdcHit.GetPulseAmpRaw(thit) <= 0) {
-	  Double_t PeakPedRatio= rawPosAdcHit.GetF250_PeakPedestalRatio();
+	  Double_t PeakPedRatio= rawPosAdcHit.GetPulsePeakPedestalRatio(thit);
 	  Int_t NPedSamples= rawPosAdcHit.GetF250_NPedestalSamples();
 	  Double_t AdcToC =  rawPosAdcHit.GetAdcTopC();
 	  Double_t AdcToV =  rawPosAdcHit.GetAdcTomV();
@@ -806,7 +806,7 @@ Int_t THcShowerPlane::ProcessHits(TClonesArray* rawhits, Int_t nexthit)
 
       for (UInt_t thit=0; thit<rawNegAdcHit.GetNPulses(); ++thit) {
 	((THcSignalHit*) frNegAdcPedRaw->ConstructedAt(nrNegAdcHits))->Set(padnum, rawNegAdcHit.GetPedRaw());
-	((THcSignalHit*) frNegAdcThreshold->ConstructedAt(nrNegAdcHits))->Set(padnum,rawNegAdcHit.GetPedRaw()*rawNegAdcHit.GetF250_PeakPedestalRatio()+fAdcNegThreshold);
+	((THcSignalHit*) frNegAdcThreshold->ConstructedAt(nrNegAdcHits))->Set(padnum,rawNegAdcHit.GetPedRaw()*rawNegAdcHit.GetPulsePeakPedestalRatio(thit)+fAdcNegThreshold);
 	((THcSignalHit*) frNegAdcPed->ConstructedAt(nrNegAdcHits))->Set(padnum, rawNegAdcHit.GetPed());
 	
 	((THcSignalHit*) frNegAdcPulseIntRaw->ConstructedAt(nrNegAdcHits))->Set(padnum, rawNegAdcHit.GetPulseIntRaw(thit));
@@ -823,7 +823,7 @@ Int_t THcShowerPlane::ProcessHits(TClonesArray* rawhits, Int_t nexthit)
       if (rawNegAdcHit.GetPulseAmpRaw(thit) <= 0 && rawNegAdcHit.GetNSamples() >0) ((THcSignalHit*) frNegAdcErrorFlag->ConstructedAt(nrNegAdcHits))->Set(padnum, 2);
 
 	if (rawNegAdcHit.GetPulseAmpRaw(thit) <= 0) {
-	  Double_t PeakPedRatio= rawNegAdcHit.GetF250_PeakPedestalRatio();
+	  Double_t PeakPedRatio= rawNegAdcHit.GetPulsePeakPedestalRatio(thit);
 	  Int_t NPedSamples= rawNegAdcHit.GetF250_NPedestalSamples();
 	  Double_t AdcToC =  rawNegAdcHit.GetAdcTopC();
 	  Double_t AdcToV =  rawNegAdcHit.GetAdcTomV();

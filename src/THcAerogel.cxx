@@ -765,7 +765,7 @@ Int_t THcAerogel::Decode( const THaEvData& evdata )
      if (rawPosAdcHit.GetPulseAmpRaw(thit) <= 0 && rawPosAdcHit.GetNSamples() >0) ((THcSignalHit*) fPosAdcErrorFlag->ConstructedAt(nrPosAdcHits))->Set(npmt, 2);
  
      if (rawPosAdcHit.GetPulseAmpRaw(thit) <= 0) {
-	Double_t PeakPedRatio= rawPosAdcHit.GetF250_PeakPedestalRatio();
+	Double_t PeakPedRatio= rawPosAdcHit.GetPulsePeakPedestalRatio(thit);
 	Int_t NPedSamples= rawPosAdcHit.GetF250_NPedestalSamples();
 	Double_t AdcToC =  rawPosAdcHit.GetAdcTopC();
 	Double_t AdcToV =  rawPosAdcHit.GetAdcTomV();
@@ -852,7 +852,7 @@ Int_t THcAerogel::Decode( const THaEvData& evdata )
 
 
      if (rawNegAdcHit.GetPulseAmpRaw(thit) <= 0) {
-	Double_t PeakPedRatio= rawNegAdcHit.GetF250_PeakPedestalRatio();
+	Double_t PeakPedRatio= rawNegAdcHit.GetPulsePeakPedestalRatio(thit);
 	Int_t NPedSamples= rawNegAdcHit.GetF250_NPedestalSamples();
 	Double_t AdcToC =  rawNegAdcHit.GetAdcTopC();
 	Double_t AdcToV =  rawNegAdcHit.GetAdcTomV();
