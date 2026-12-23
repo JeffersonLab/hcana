@@ -1039,7 +1039,7 @@ Int_t THcShowerArray::ProcessHits(TClonesArray* rawhits, Int_t nexthit)
       for (UInt_t thit=0; thit<rawAdcHit.GetNPulses(); ++thit) {
 
 	((THcSignalHit*) frAdcPedRaw->ConstructedAt(nrAdcHits))->Set(padnum, rawAdcHit.GetPedRaw());
-        fThresh[padnum-1]=rawAdcHit.GetPedRaw()*rawAdcHit.GetF250_PeakPedestalRatio()+fAdcThreshold;
+        fThresh[padnum-1]=rawAdcHit.GetPedRaw()*rawAdcHit.GetPulsePeakPedestalRatio(thit)+fAdcThreshold;
 	((THcSignalHit*) frAdcPed->ConstructedAt(nrAdcHits))->Set(padnum, rawAdcHit.GetPed());
 	
 	((THcSignalHit*) frAdcPulseIntRaw->ConstructedAt(nrAdcHits))->Set(padnum, rawAdcHit.GetPulseIntRaw(thit));
@@ -1056,7 +1056,7 @@ Int_t THcShowerArray::ProcessHits(TClonesArray* rawhits, Int_t nexthit)
 	if (rawAdcHit.GetPulseAmpRaw(thit) <= 0 && rawAdcHit.GetNSamples() >0) ((THcSignalHit*) frAdcErrorFlag->ConstructedAt(nrAdcHits))->Set(padnum, 2);
 	
 	if (rawAdcHit.GetPulseAmpRaw(thit) <= 0) {
-	  Double_t PeakPedRatio= rawAdcHit.GetF250_PeakPedestalRatio();
+	  Double_t PeakPedRatio= rawAdcHit.GetPulsePeakPedestalRatio(thit);
 	  Int_t NPedSamples= rawAdcHit.GetF250_NPedestalSamples();
 	  Double_t AdcToC =  rawAdcHit.GetAdcTopC();
 	  Double_t AdcToV =  rawAdcHit.GetAdcTomV();
