@@ -80,7 +80,8 @@ THcScalerEvtHandler::THcScalerEvtHandler(const char *name, const char* descripti
     fNormSlot(-1),
     dvars(0),dvars_prev_read(0), dvarsFirst(0), fScalerTree(0), fUseFirstEvent(kTRUE),
     fOnlySyncEvents(kFALSE), fOnlyBanks(kFALSE), fDelayedType(-1),
-    fClockChan(-1), fLastClock(0), fClockOverflows(0)
+    fClockChan(-1), fLastClock(0), fClockOverflows(0),
+    fUseEvTimeForClockWraps(kTRUE), fLastEvTime(0), fEvTimeFreq(250.0e6)
 {
   fRocSet.clear();
   fModuleSet.clear();
@@ -204,6 +205,10 @@ Int_t THcScalerEvtHandler::Analyze(THaEvData *evdata)
     evNumber=evdata->GetEvNum();
     evNumberR = evNumber;
   }
+  // Keep the latest TI time stamp (time since the start of the run).  Delayed
+  // (end of run) scaler events are analyzed in End() and use the last one seen.
+  if( evdata->GetEvTime() > 0 )
+    fLastEvTime = evdata->GetEvTime();
   if ( !IsMyEvent(evdata->GetEvType()) ) return -1;
 
   if (fDebugFile) {
@@ -400,6 +405,32 @@ Int_t THcScalerEvtHandler::AnalyzeBuffer(UInt_t* rdata, Bool_t onlysync)
   // will be driven by a scaler.map file  -- later
   Double_t scal_current=0;
   UInt_t thisClock = scalers[fNormIdx]->GetData(fClockChan);
+  if(evcount==0 && fUseEvTimeForClockWraps && fLastEvTime > 0 && fClockFreq > 0) {
+    // The clock scaler counts from the start of the run but wraps every
+    // 2^32 ticks (71.6 min at 1 MHz).  Wraps before the first read of this
+    // replay are invisible to the counting below, so a replay that starts
+    // mid-run (a later segment) would get times that are short by a multiple
+    // of the wrap period, and the first-read rates, currents and charges
+    // would be computed over that short interval.  The TI time stamp counts
+    // from the start of the run too (48 bits, no wrap for 13 days), so use it
+    // to count the wraps.  The two clocks start a few seconds apart, which is
+    // negligible against the 4295 s period.
+    const Double_t period = (1.0 + (Double_t)kMaxUInt)/fClockFreq;
+    const Double_t tev = (Double_t)fLastEvTime/fEvTimeFreq;
+    const Double_t tclk = (Double_t)thisClock/fClockFreq;
+    const Int_t nwrap = TMath::Nint((tev - tclk)/period);
+    const Double_t resid = tev - tclk - nwrap*period;
+    if(nwrap > 0 && TMath::Abs(resid) < 0.05*period) {
+      fClockOverflows = nwrap;
+      cout << "THcScalerEvtHandler (" << fName << "): first scaler read is "
+           << nwrap << " clock wrap(s) into the run (event time " << tev
+           << " s, clock " << tclk << " s); counting them." << endl;
+    } else if(nwrap != 0) {
+      cout << "THcScalerEvtHandler (" << fName << "): WARNING event time "
+           << tev << " s and clock " << tclk << " s do not agree; "
+           << "not correcting for clock wraps." << endl;
+    }
+  }
   if(thisClock < fLastClock) {	// Count clock scaler wrap arounds
     fClockOverflows++;
   }

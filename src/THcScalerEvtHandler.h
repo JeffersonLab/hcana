@@ -52,6 +52,10 @@ public:
    virtual void SetDelayedType(int evtype);
    virtual void SetOnlyBanks(Bool_t b = kFALSE) {fOnlyBanks = b;fRocSet.clear();}
    virtual void SetOnlyUseSyncEvents(Bool_t b=kFALSE) {fOnlySyncEvents = b;}
+   // Recover 1 MHz clock wraps that happened before the first scaler read of
+   // this replay (e.g. replaying a single segment of a run longer than
+   // 2^32/fClockFreq = 71.6 min) from the TI event time.  On by default.
+   virtual void SetUseEvTimeForClockWraps(Bool_t b = kTRUE) {fUseEvTimeForClockWraps = b;}
 
 private:
 
@@ -92,6 +96,9 @@ private:
    Int_t fClockChan;
    UInt_t fLastClock;
    Int_t fClockOverflows;
+   Bool_t fUseEvTimeForClockWraps;
+   ULong64_t fLastEvTime;     // TI time stamp of the latest event with one (ticks)
+   Double_t fEvTimeFreq;      // TI time stamp frequency (Hz), 250 MHz in CODA3
    std::vector<UInt_t*> fDelayedEvents;
    std::set<UInt_t> fRocSet;
    std::set<UInt_t> fModuleSet;
